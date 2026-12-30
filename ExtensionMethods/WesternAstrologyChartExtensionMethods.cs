@@ -138,6 +138,40 @@ public static class WesternAstrologyChartExtensionMethods
     }
 
     /// <summary>
+    /// Determines the aspect between an object of this chart and an axis. The axis can belong to
+    /// another chart or to this one, in which case <paramref name="other"/> is the chart itself.
+    /// </summary>
+    /// <param name="chart">The chart the object belongs to.</param>
+    /// <param name="planet">The object of this chart.</param>
+    /// <param name="other">The chart the axis belongs to.</param>
+    /// <param name="axis">The axis of the other chart.</param>
+    /// <param name="orbits">Orbit table. Defaults to the western default orbits.</param>
+    /// <remarks>An axis has no orbit of its own, so the one of the object decides alone.</remarks>
+    /// <returns>The first matching aspect in the order of the orbit table, or <c>Aspects.None</c>.</returns>
+    /// <exception cref="HousesNotAvailableException">The other chart carries no house data.</exception>
+    /// <exception cref="NotSupportedException">
+    /// Thrown if the object is missing in the orbit table of an aspect.
+    /// </exception>
+    public static Aspects AspectBetween(this AstrologyChart chart, Planets planet,
+        AstrologyChart other, Cross axis, Orbits? orbits = null)
+    {
+        if (other.HousePositions is null) throw new HousesNotAvailableException();
+        orbits ??= WesternAstrologyDefaults.WesternDefaultOrbits;
+
+        var angle = Math.Abs(AstrologyUtility.DifferenceDegreesSigned(
+            chart.PositionOf(planet).Longitude, other.HousePositions.Cross[axis]));
+        foreach (var (aspect, orbs) in orbits)
+        {
+            if (!orbs.TryGetValue(planet, out var orb))
+            {
+                throw new NotSupportedException($"Object {planet} not supported in orbit table for aspect {aspect}.");
+            }
+            if (Math.Abs(angle - aspect.ToAngle()) <= orb) return aspect;
+        }
+        return Aspects.None;
+    }
+
+    /// <summary>
     /// Calculates the aspects between all objects of this chart and all objects of another chart.
     /// The outer key is an object of this chart, the inner key an object of the other chart.
     /// </summary>

@@ -55,6 +55,15 @@ Console.WriteLine(aspect);
 // Output: None
 ```
 
+### You can calculate aspects to the axes
+An axis has no orbit of its own, so the one of the planet decides. The axis can belong to the same chart or to the chart of
+another person. That chart needs a place.
+```C#
+var chart = new AstrologyChart(date, eph, 51.0, 11.0);
+var toOwnAxis = chart.AspectBetween(Planets.Sun, chart, Cross.Asc);
+var toOther = chart.AspectBetween(Planets.Sun, otherChart, Cross.Mc);
+```
+
 ### You can load orbits from json
 ````C#
 using SharpAstrology.DataModels;
